@@ -22,7 +22,7 @@ def validateCheckpointConfig(config):
         raise Exception(
             f"Automatic checkpoint configuration: invalid \"steps_total\" format!", f"Got \"{config['steps_total']}\".")
 
-    if not isinstance(config["cfg"], float) or config["cfg"] < 0.0 or config["cfg"] > 100.0:
+    if not isinstance(config["cfg"], (int, float)) or config["cfg"] < 0.0 or config["cfg"] > 100.0:
         raise Exception(
             f"Automatic checkpoint configuration: invalid \"cfg\" format! Got \"{config['cfg']}\".")
 
