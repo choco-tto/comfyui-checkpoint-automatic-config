@@ -8,8 +8,21 @@ from nodes import CheckpointLoaderSimple, MAX_RESOLUTION
 
 # Load checkpoint configuration
 def readConfigFile(file_path):
-    with open(file_path, 'r') as file:
-        return yaml.safe_load(file)
+    try:
+        if not os.path.exists(file_path):
+            raise Exception(f"Config file {file_path} not found.")
+        
+        with open(file_path, 'r', encoding='utf-8') as file:
+            config = yaml.safe_load(file)
+             
+            if config is not None:
+                return config
+            else:
+                raise Exception("Config file is null.")
+    except yaml.scanner.ScannerError as e:
+        raise Exception(f"YAML parsing error in {file_path}: {e}")
+    except IOError as e:
+        raise Exception(f"File I/O error: {e}")
 
 
 # Validate checkpoint configuration
