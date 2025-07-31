@@ -4,7 +4,7 @@ import os
 import yaml
 import comfy.samplers
 from nodes import CheckpointLoaderSimple, MAX_RESOLUTION
-
+from pathlib import Path
 
 # Load checkpoint configuration
 def readConfigFile(file_path):
@@ -93,16 +93,17 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
 
     def load_checkpoint(self, automatic_config, steps_total, cfg, sampler_name, scheduler_name, **kwargs):
         if automatic_config:
-            if kwargs["ckpt_name"] in config_file:
+            ckpt_name = Path(kwargs["ckpt_name"]).name
+            
+            if ckpt_name in config_file:
                 # Validate first
-                validateCheckpointConfig(config_file[kwargs["ckpt_name"]])
+                validateCheckpointConfig(config_file[ckpt_name])
 
                 # Assign new values
-                steps_total = config_file[kwargs["ckpt_name"]]["steps_total"]
-                cfg = config_file[kwargs["ckpt_name"]]["cfg"]
-                sampler_name = config_file[kwargs["ckpt_name"]]["sampler_name"]
-                scheduler_name = config_file[kwargs["ckpt_name"]
-                                             ]["scheduler_name"]
+                steps_total = config_file[ckpt_name]["steps_total"]
+                cfg = config_file[ckpt_name]["cfg"]
+                sampler_name = config_file[ckpt_name]["sampler_name"]
+                scheduler_name = config_file[ckpt_name]["scheduler_name"]
 
                 # print assigned values
                 print(
