@@ -72,8 +72,18 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
                     "max": 100.0,
                     "step": 0.1,
                     }),
-            "sampler_name": (comfy.samplers.SAMPLER_NAMES,),
-            "scheduler_name": (comfy.samplers.SCHEDULER_NAMES,),
+            "sampler_name": (comfy.samplers.SAMPLER_NAMES, {
+                             "default": "euler",
+                             }),
+            "scheduler_name": (comfy.samplers.SCHEDULER_NAMES, {
+                               "default": "normal",
+                              }),
+            "prompt": ("STRING", {
+                "default": "",
+            }),
+            "negative_prompt": ("STRING", {
+                "default": "",
+            }),
         })
         return types
 
@@ -81,17 +91,21 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
         "INT",
         "FLOAT",
         comfy.samplers.KSampler.SAMPLERS,
-        comfy.samplers.KSampler.SCHEDULERS
+        comfy.samplers.KSampler.SCHEDULERS,
+        "STRING",
+        "STRING",
     )
 
     RETURN_NAMES = CheckpointLoaderSimple.RETURN_TYPES + (
         "STEPS",
         "CFG",
         "SAMPLER",
-        "SCHEDULER"
+        "SCHEDULER",
+        "PROMPT",
+        "NEGATIVE_PROMPT",
     )
 
-    def load_checkpoint(self, automatic_config, steps_total, cfg, sampler_name, scheduler_name, **kwargs):
+    def load_checkpoint(self, automatic_config, steps_total, cfg, sampler_name, scheduler_name, prompt, negative_prompt, **kwargs):
         if automatic_config:
             ckpt_name = Path(kwargs["ckpt_name"]).name
             
@@ -104,6 +118,8 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
                 cfg = config_file[ckpt_name]["cfg"]
                 sampler_name = config_file[ckpt_name]["sampler_name"]
                 scheduler_name = config_file[ckpt_name]["scheduler_name"]
+                prompt = config_file[ckpt_name]["prompt"]
+                negative_prompt = config_file[ckpt_name]["negative_prompt"]
 
                 # print assigned values
                 print(
@@ -117,7 +133,9 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
             steps_total,
             cfg,
             sampler_name,
-            scheduler_name
+            scheduler_name,
+            prompt,
+            negative_prompt,
         )
 
     CATEGORY = "Checkpoint Config Loader"
