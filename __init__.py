@@ -7,22 +7,29 @@ from nodes import CheckpointLoaderSimple, MAX_RESOLUTION
 from pathlib import Path
 
 # Load checkpoint configuration
-def readConfigFile(file_path):
-    try:
-        if not os.path.exists(file_path):
-            raise Exception(f"Config file {file_path} not found.")
-        
-        with open(file_path, 'r', encoding='utf-8') as file:
-            config = yaml.safe_load(file)
-             
-            if config is not None:
-                return config
-            else:
-                raise Exception("Config file is null.")
-    except yaml.scanner.ScannerError as e:
-        raise Exception(f"YAML parsing error in {file_path}: {e}")
-    except IOError as e:
-        raise Exception(f"File I/O error: {e}")
+class ConfigManager:
+    def __init__(self, config_path=None):
+        self.script_dir = os.path.dirname(__file__)
+        self.config_path = config_path or os.path.join(self.script_dir, "models_config.yaml")
+        self._config = None
+        self._last_modified = 0
+
+    def readConfigFile(self):
+        try:
+            current_modified = os.path.getmtime(self.config_path)
+
+            if self._config is None or current_modified > self._last_modified:
+                with open(self.config_path, 'r', encoding='utf-8') as file:
+                    _config = yaml.safe_load(file)
+
+                    if _config is not None:
+                        return _config
+                    else:
+                        raise Exception("Config file is null.")
+        except yaml.scanner.ScannerError as e:
+            raise Exception(f"YAML parsing error in {self.config_path}: {e}")
+        except IOError as e:
+            raise Exception(f"File I/O error: {e}")
 
 
 # Validate checkpoint configuration
@@ -49,9 +56,7 @@ def validateCheckpointConfig(config):
 
 
 # Globals
-script_dir = os.path.dirname(__file__)
-config_file = readConfigFile(os.path.join(script_dir, "models_config.yaml"))
-
+config_manager = ConfigManager()
 
 # Nodes
 class CheckpointAutomaticConfig(CheckpointLoaderSimple):
@@ -105,21 +110,28 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
         "NEGATIVE_PROMPT",
     )
 
+    @classmethod
+    def IS_CHANGED(self, automatic_config, steps_total, cfg, sampler_name, scheduler_name, prompt, negative_prompt, **kwargs):
+        self.load_checkpoint(automatic_config, steps_total, cfg, sampler_name, scheduler_name, prompt, negative_prompt, **kwargs)
+        return ""
+
     def load_checkpoint(self, automatic_config, steps_total, cfg, sampler_name, scheduler_name, prompt, negative_prompt, **kwargs):
+        config = config_manager.readConfigFile()
+
         if automatic_config:
             ckpt_name = Path(kwargs["ckpt_name"]).name
-            
-            if ckpt_name in config_file:
+
+            if ckpt_name in config:
                 # Validate first
-                validateCheckpointConfig(config_file[ckpt_name])
+                validateCheckpointConfig(config[ckpt_name])
 
                 # Assign new values
-                steps_total = config_file[ckpt_name]["steps_total"]
-                cfg = config_file[ckpt_name]["cfg"]
-                sampler_name = config_file[ckpt_name]["sampler_name"]
-                scheduler_name = config_file[ckpt_name]["scheduler_name"]
-                prompt = config_file[ckpt_name]["prompt"]
-                negative_prompt = config_file[ckpt_name]["negative_prompt"]
+                steps_total = config[ckpt_name]["steps_total"]
+                cfg = config[ckpt_name]["cfg"]
+                sampler_name = config[ckpt_name]["sampler_name"]
+                scheduler_name = config[ckpt_name]["scheduler_name"]
+                prompt = config[ckpt_name]["prompt"]
+                negative_prompt = config[ckpt_name]["negative_prompt"]
 
                 # print assigned values
                 print(
