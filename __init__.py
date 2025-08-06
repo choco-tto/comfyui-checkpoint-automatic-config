@@ -66,13 +66,13 @@ class CheckpointAutomaticConfig(CheckpointLoaderSimple):
         types["required"].update({
             "automatic_config": ("BOOLEAN", {"default": True}),
             "steps_total": ("INT", {
-                "default": 5,
+                "default": 20,
                 "min": 1,
-                "max": MAX_RESOLUTION,
+                "max": 10000,
                 "step": 1,
             }),
             "cfg": ("FLOAT", {
-                    "default": 2.0,
+                    "default": 8.0,
                     "min": 0.0,
                     "max": 100.0,
                     "step": 0.1,
