@@ -17,15 +17,17 @@ class ConfigManager:
     def readConfigFile(self):
         try:
             current_modified = os.path.getmtime(self.config_path)
-
             if self._config is None or current_modified > self._last_modified:
                 with open(self.config_path, 'r', encoding='utf-8') as file:
-                    _config = yaml.safe_load(file)
+                    self._config = yaml.safe_load(file)
+                    self._last_modified = current_modified
 
-                    if _config is not None:
-                        return _config
+                    if self._config is not None:
+                        return self._config
                     else:
                         raise Exception("Config file is null.")
+            else:
+                return self._config
         except yaml.scanner.ScannerError as e:
             raise Exception(f"YAML parsing error in {self.config_path}: {e}")
         except IOError as e:
